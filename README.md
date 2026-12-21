@@ -24,7 +24,7 @@ runs locally on your own system — see [How to run](#how-to-run).
   answers your questions from the retrieved passages instead of guessing.
 - **Python Interpreter** — write Python in the UI, run it, and see the
   output immediately (local use only — see
-  [Security](#security--read-before-running)).
+  [Running locally](#running-locally)).
 - **Visualizer** — turn an uploaded CSV or a text topic into charts and
   flowcharts (Plotly / Graphviz).
 - **YouTube Summarizer** — paste a video URL; the app fetches the
@@ -32,6 +32,20 @@ runs locally on your own system — see [How to run](#how-to-run).
   chapter-wise breakdown, with translation to your chosen language.
 - **Homepage / Contact** — the project's landing and contact pages,
   inlined into the app.
+
+## Screenshots
+
+| Homepage | Chatbot |
+|---|---|
+| ![FusionForge AI homepage](assets/screenshots/homepage.png) | ![Chatbot for Data Science](assets/screenshots/chatbot.png) |
+
+| Python Interpreter | Visualizer |
+|---|---|
+| ![Python Interpreter](assets/screenshots/python-interpreter.png) | ![Visualizer](assets/screenshots/visualizer.png) |
+
+| Document Q&A (RAG) | YouTube Summarizer |
+|---|---|
+| ![Document Question Answering](assets/screenshots/document-qa.png) | ![YouTube Summarizer](assets/screenshots/youtube-summarizer.png) |
 
 ## Why we created it
 
@@ -131,7 +145,7 @@ portfolio record of the team's work. Anyone can clone it and run it
 locally on their own system with their own free API key (see
 [How to run](#how-to-run)); there is no hosted/public deployment, and
 the app should not be deployed publicly as-is (see
-[Security](#security--read-before-running)).
+[Running locally](#running-locally)).
 
 ### Team & mentorship
 
@@ -141,7 +155,7 @@ the app should not be deployed publicly as-is (see
 | Team member | Abhishek Shukla |
 | Team member | Alapati Hari Priya |
 | Team member | Banoor Nagasree |
-| Team member | Madasu Vaishnav Kumar |
+| Team member | Madasudan Vaishnav Kumar |
 | Mentor / Guide | Ms. Nasra Fatima, Assistant Professor |
 
 ## Research paper
@@ -373,7 +387,8 @@ assistant.py         original YouTube research assistants (preserved as-is)
 index.html / style.css / script.js   homepage assets read by main.py
 samples/             demo document + CSV for RAG and Visualizer
 decision.md          architecture decision records
-securityaudit.md     honest 30-point security audit
+securityaudit.md     security audit notes
+assets/              screenshots and project diagrams
 ```
 
 ### System architecture
@@ -409,6 +424,16 @@ flowchart LR
     Retrieve --> Answer[LLM answers from<br/>retrieved passages]
     Answer --> Out([Answer in UI])
 ```
+
+### Project diagrams
+
+| System architecture | Data flow diagram |
+|---|---|
+| ![System architecture](assets/diagrams/system-architecture.png) | ![Data flow diagram](assets/diagrams/data-flow-diagram.png) |
+
+| Flow chart | Class diagram |
+|---|---|
+| ![Flow chart](assets/diagrams/flow-chart.png) | ![Class diagram](assets/diagrams/class-diagram.png) |
 
 **Tech stack:** Python · Streamlit · LangChain-style RAG · FAISS ·
 Groq-hosted LLMs · Plotly · Graphviz · youtube-transcript-api / yt-dlp ·
