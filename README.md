@@ -1,5 +1,7 @@
 # FusionForge AI
 
+![FusionForge AI — five AI tools, one workspace](assets/fusionforge-cover.png)
+
 ## What it is
 
 **FusionForge AI** is a unified, agentic AI workspace built as a single
