@@ -1,0 +1,85 @@
+# Fusion Forge — revival requirements (Python 3.12)
+# ---------------------------------------------------------------------------
+# This file lists ONLY the real packages needed to run the revived app. It
+# is derived from requirements-original.txt (a full
+# pip-freeze from the author's machine, early 2025) but deliberately does
+# NOT reproduce that freeze: transitive dependencies are left for pip to
+# resolve, and constraints are minimums / compatible ranges rather than
+# ancient exact pins, so the set stays installable on Python 3.12.
+#
+# STUBBED — intentionally NOT installed here:
+#   torch, transformers
+#       Heavy ML stack. The original code only needed embeddings from it;
+#       the revival adapter supplies local embeddings instead, so neither
+#       package (nor its CUDA-sized wheels) is required.
+#   langchain, langchain-community, langchain-core, langchain-text-splitters,
+#   langchain-groq, langchain-google-genai, langsmith
+#       The original langchain 0.3.x line and its provider integrations are
+#       replaced by sys.modules stubs injected by revival_adapter.py before
+#       main.py is imported. Installing the real packages would also pull
+#       in retired model names / APIs the revival routes around.
+#   groq (SDK)
+#       Groq-style chat calls are routed by the adapter to the OpenRouter
+#       free helper; the real Groq SDK and its retired models
+#       (llama-3.3-70b-versatile, llama3-70b-8192,
+#       llama-3.2-90b-vision-preview) are not used.
+#   phidata (phi.* — used by assistant.py)
+#       Stubbed by the adapter; assistant.py's phi imports resolve to the
+#       injected stub modules.
+#   google_search_results (serpapi)
+#       Stubbed by the adapter; no SerpApi key / paid search call is made
+#       in the revival run.
+#   youtube-dl
+#       Superseded by yt-dlp (below); the original freeze carried both.
+#
+# Notes:
+#   - pandas arrives as a streamlit dependency but is listed explicitly
+#     because main.py imports it directly (Visualizer CSV path).
+#   - pypdf was missing from the original freeze even though the code
+#     needs PDF text extraction; it is added here as a real dependency.
+#   - graphviz is the Python wrapper only; rendering also needs the
+#     system Graphviz `dot` binary on PATH.
+#   - pydub needs a system ffmpeg/ffprobe for audio decoding.
+#   - SpeechRecognition is installed without PyAudio (no microphone
+#     capture in the revival run; file-based recognition only).
+# ---------------------------------------------------------------------------
+
+# App framework / UI (original: streamlit==1.42.2, plotly==6.0.0)
+streamlit>=1.42.2,<2.0  # verified 1.68.0
+plotly>=6.0.0,<8.0  # verified 7.2.0
+
+# Data handling (original: pandas==2.2.3, numpy==1.26.4)
+pandas>=2.2.3,<4.0  # verified 3.1.2
+numpy>=1.26.4,<3.0
+
+# Vector search — real faiss, local embeddings from the adapter
+# (original: faiss-cpu==1.10.0)
+faiss-cpu>=1.10.0  # verified 1.16.1
+
+# Diagrams (original: graphviz==0.20.3; also needs system `dot`)
+graphviz>=0.20.3,<1.0
+
+# Translation / config / timezones / HTTP / retries
+# (original: deep-translator==1.11.4, python-dotenv==1.0.1,
+#  pytz==2025.1, requests==2.32.3, retrying==1.3.4)
+deep-translator>=1.11.4
+python-dotenv>=1.0.1
+pytz>=2025.1
+requests>=2.32.3,<3.0
+retrying>=1.3.4,<2.0
+
+# YouTube transcripts — EXACT original pin kept on purpose: the code uses
+# the 0.6.x list_transcripts API, which changed in later releases.
+youtube-transcript-api==0.6.3
+
+# YouTube download (original: yt-dlp==2025.2.19; floor only, since
+# yt-dlp needs frequent updates to keep working against YouTube)
+yt-dlp>=2025.2.19
+
+# Speech / audio (original: SpeechRecognition==3.14.1, pydub==0.25.1;
+# pydub also needs system ffmpeg)
+SpeechRecognition>=3.14.1
+pydub>=0.25.1
+
+# PDF text extraction (missing from the original freeze; added for revival)
+pypdf>=5.0
