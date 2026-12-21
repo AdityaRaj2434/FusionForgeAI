@@ -141,7 +141,7 @@ the app should not be deployed publicly as-is (see
 | Team member | Abhishek Shukla |
 | Team member | Alapati Hari Priya |
 | Team member | Banoor Nagasree |
-| Team member | Madasudan Vaishnav Kumar |
+| Team member | Madasu Vaishnav Kumar |
 | Mentor / Guide | Ms. Nasra Fatima, Assistant Professor |
 
 ## Research paper
