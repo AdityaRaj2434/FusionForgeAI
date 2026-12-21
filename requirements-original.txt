@@ -1,6 +1,6 @@
 # ORIGINAL early-2025 pip freeze, preserved for reference only.
 # Do NOT install from this file: it pins retired packages and is missing
-# phidata/pypdf. Use requirements.txt (revival set) instead.
+# phidata/pypdf. Use requirements.txt (current set) instead.
 # ---------------------------------------------------------------------------
 aiohappyeyeballs==2.4.6
 aiohttp==3.11.13

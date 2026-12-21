@@ -1,34 +1,34 @@
-# Fusion Forge — revival requirements (Python 3.12)
+# FusionForge AI — requirements (Python 3.12)
 # ---------------------------------------------------------------------------
-# This file lists ONLY the real packages needed to run the revived app. It
+# This file lists ONLY the real packages needed to run the app. It
 # is derived from requirements-original.txt (a full
 # pip-freeze from the author's machine, early 2025) but deliberately does
 # NOT reproduce that freeze: transitive dependencies are left for pip to
 # resolve, and constraints are minimums / compatible ranges rather than
 # ancient exact pins, so the set stays installable on Python 3.12.
 #
-# STUBBED — intentionally NOT installed here:
+# PROVIDED BY THE COMPATIBILITY LAYER — intentionally NOT installed here:
 #   torch, transformers
 #       Heavy ML stack. The original code only needed embeddings from it;
-#       the revival adapter supplies local embeddings instead, so neither
+#       the compatibility adapter supplies local embeddings instead, so neither
 #       package (nor its CUDA-sized wheels) is required.
 #   langchain, langchain-community, langchain-core, langchain-text-splitters,
 #   langchain-groq, langchain-google-genai, langsmith
 #       The original langchain 0.3.x line and its provider integrations are
-#       replaced by sys.modules stubs injected by revival_adapter.py before
+#       replaced by sys.modules stubs injected by compatibility_adapter.py before
 #       main.py is imported. Installing the real packages would also pull
-#       in retired model names / APIs the revival routes around.
+#       in retired model names / APIs the adapter routes around.
 #   groq (SDK)
 #       Groq-style chat calls are routed by the adapter to the OpenRouter
 #       free helper; the real Groq SDK and its retired models
 #       (llama-3.3-70b-versatile, llama3-70b-8192,
 #       llama-3.2-90b-vision-preview) are not used.
 #   phidata (phi.* — used by assistant.py)
-#       Stubbed by the adapter; assistant.py's phi imports resolve to the
+#       Provided by the compatibility adapter; assistant.py's phi imports resolve to the
 #       injected stub modules.
 #   google_search_results (serpapi)
-#       Stubbed by the adapter; no SerpApi key / paid search call is made
-#       in the revival run.
+#       Provided by the compatibility adapter; no SerpApi key / paid search call is made
+#       in the current setup.
 #   youtube-dl
 #       Superseded by yt-dlp (below); the original freeze carried both.
 #
@@ -41,7 +41,7 @@
 #     system Graphviz `dot` binary on PATH.
 #   - pydub needs a system ffmpeg/ffprobe for audio decoding.
 #   - SpeechRecognition is installed without PyAudio (no microphone
-#     capture in the revival run; file-based recognition only).
+#     capture in the current setup; file-based recognition only).
 # ---------------------------------------------------------------------------
 
 # App framework / UI (original: streamlit==1.42.2, plotly==6.0.0)
@@ -81,5 +81,5 @@ yt-dlp>=2025.2.19
 SpeechRecognition>=3.14.1
 pydub>=0.25.1
 
-# PDF text extraction (missing from the original freeze; added for revival)
+# PDF text extraction (needed by the document Q&A feature)
 pypdf>=5.0

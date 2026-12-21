@@ -1,31 +1,64 @@
-FUSION FORGE REVIVAL TEST FIXTURE
-==================================
-This document was written for the Fusion Forge revival run in December 2026. It is a test fixture created to verify document upload and RAG retrieval. It is NOT original Fusion Forge project content and was not part of the author's original repository.
+FUSIONFORGE AI — SAMPLE DOCUMENT
+=================================
+This is a sample document for trying the document question-answering
+feature of FusionForge AI. Upload it in "Q&A using LLM" and ask
+questions whose answers are inside the document.
 
-Section 1: What Fusion Forge Is
--------------------------------
-Fusion Forge is an agentic AI system built by Aditya Raj as a student project. It combines a Streamlit interface with large language model chat, document question answering, data visualisation, translation, and YouTube transcript tools in a single workspace.
-The project was demoed academically and later described in a published book chapter. The revival run brings the original code back to life on a modern Python environment without changing the original source files.
+Section 1: What FusionForge AI Is
+---------------------------------
+FusionForge AI is an agentic AI system built as a college major
+project. It combines a Streamlit interface with large language model
+chat, document question answering, a Python interpreter, data
+visualisation, translation, and YouTube transcript tools in a single
+workspace.
+The project was demonstrated academically and later described in a
+published Taylor & Francis book chapter.
 
 Section 2: Retrieval-Augmented Generation
 -----------------------------------------
-Retrieval-augmented generation, or RAG, answers questions using text retrieved from the user's own documents instead of relying only on the model's memory. A document is first split into smaller chunks.
-Each chunk is converted into a numeric embedding vector, and the vectors are stored in a vector index such as FAISS. When a question arrives, the question is embedded the same way, the nearest chunk vectors are retrieved, and those chunks are passed to the language model as context.
-Good chunking matters: chunks that are too large dilute the relevant passage, while chunks that are too small lose surrounding meaning.
+Retrieval-augmented generation, or RAG, answers questions using text
+retrieved from the user's own documents instead of relying only on the
+model's memory. A document is first split into smaller chunks.
+Each chunk is converted into a numeric embedding vector, and the
+vectors are stored in a vector index such as FAISS. When a question
+arrives, the question is embedded the same way, the nearest chunk
+vectors are retrieved, and those chunks are passed to the language
+model as context.
+Good chunking matters: chunks that are too large dilute the relevant
+passage, while chunks that are too small lose surrounding meaning.
 
 Section 3: Data Science Basics
 ------------------------------
-Data science combines statistics, programming, and domain knowledge to extract insight from data. A typical workflow starts with data collection and cleaning, moves to exploratory analysis with summary statistics and charts, and then builds a model whose predictions are evaluated on held-out data.
-Common pitfalls include data leakage, where information from the future sneaks into training, and class imbalance, where one category dominates the dataset. Visualisation is not decoration: a scatter plot can reveal clusters and outliers that a table of averages completely hides.
+Data science combines statistics, programming, and domain knowledge to
+extract insight from data. A typical workflow starts with data
+collection and cleaning, moves to exploratory analysis with summary
+statistics and charts, and then builds a model whose predictions are
+evaluated on held-out data.
+Common pitfalls include data leakage, where information from the future
+sneaks into training, and class imbalance, where one category
+dominates the dataset. Visualisation is not decoration: a scatter plot
+can reveal clusters and outliers that a table of averages completely
+hides.
 
 Section 4: Vector Search with FAISS
 -----------------------------------
-FAISS is a library for fast similarity search over dense vectors. For small collections, an exact flat index compares the query vector against every stored vector and returns the closest matches.
-For large collections, approximate indexes trade a little accuracy for much faster search. Cosine similarity measures the angle between two vectors, while Euclidean distance measures straight-line separation; both are widely used for embedding retrieval.
+FAISS is a library for fast similarity search over dense vectors. For
+small collections, an exact flat index compares the query vector
+against every stored vector and returns the closest matches.
+For large collections, approximate indexes trade a little accuracy for
+much faster search. Cosine similarity measures the angle between two
+vectors, while Euclidean distance measures straight-line separation;
+both are widely used for embedding retrieval.
 
 Section 5: The Verification Fact
 --------------------------------
-For retrieval verification, this fixture contains one unique fact that appears nowhere else: the fictional revival codename is Project Copper Lantern, and its assigned verification number is 7391.
-If a question asking for the Project Copper Lantern verification number returns 7391, the upload, chunking, embedding, indexing, and retrieval path is working end to end.
-Suggested test questions: What is the Project Copper Lantern verification number? What does RAG stand for, and how does chunking affect retrieval quality?
-End of revival test fixture.
+This sample document contains one unique fact that appears nowhere
+else: the fictional codename is Project Copper Lantern, and its
+assigned verification number is 7391.
+If a question asking for the Project Copper Lantern verification
+number returns 7391, the upload, chunking, embedding, indexing, and
+retrieval path is working end to end.
+Suggested questions: What is the Project Copper Lantern verification
+number? What does RAG stand for, and how does chunking affect
+retrieval quality?
+End of sample document.

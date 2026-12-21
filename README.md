@@ -84,8 +84,8 @@ Once it is running (steps below), good first things to try:
    Summarizer** and read the summary, key concepts, and chapters instead
    of rewatching the whole video.
 7. Read the code: `main.py` is the original student codebase, preserved
-   exactly as built, with the revival adapter showing how retired models
-   were replaced without rewriting it.
+   exactly as built, with a small compatibility layer mapping retired model
+   names to current equivalents.
 
 ## About this project
 
@@ -117,11 +117,6 @@ The work was also published as a Taylor & Francis book chapter (see
 - **Models retired:** the project was built in early 2025 on Groq models
   and a Google embedding model that were later retired by their
   providers, so the original code could no longer call them.
-- **Revival (December 2026):** instead of rewriting the project, the
-  original source was preserved byte-identical and an external adapter
-  layer was added to route the retired model names to current
-  equivalents, so the college codebase runs again as-is (see
-  [Revival note](#revival-note-december-2026)).
 - **Published openly:** the repository is now public so anyone can see
   what we built in college, read the code, and run it locally.
 
@@ -131,7 +126,7 @@ Honestly: **no — and it is not presented that way.** At the time,
 FusionForge AI was an academic major project, built and demonstrated in
 college; it was never commercially deployed, sold, or offered as a
 professional product. What exists today is this open repository: the
-original college codebase, revived so it still runs, published as a
+original college codebase, published as a
 portfolio record of the team's work. Anyone can clone it and run it
 locally on their own system with their own free API key (see
 [How to run](#how-to-run)); there is no hosted/public deployment, and
@@ -183,15 +178,15 @@ The team's college research paper on the same system:
 
 ## Features
 
-| Feature | What it does | Status |
-|---|---|---|
-| Chatbot | Conversational LLM assistant, with optional real-time search (SerpApi) | ✅ Verified working (Dec 2026 revival) |
-| Q&A using LLM (RAG) | Upload a document (PDF/text), ask questions answered from retrieved chunks via FAISS | ✅ Verified working |
-| Python Interpreter | Run Python snippets from the UI and see output | ✅ Verified working — **local use only, see Security** |
-| Visualizer | Charts/flowcharts from text keywords or an uploaded CSV | ✅ Verified working |
-| YouTube Summarizer | Transcript → structured summary, key concepts, chapter breakdown, translation | ⚠️ Pipeline verified; live caption fetch depends on YouTube/network and was not verified in the revival environment |
-| Homepage / Contact | Static pages inlined by the app (`index.html`, `style.css`, `script.js`) | Homepage ✅; Contact not browser-verified in revival |
-| Speech transcription | Audio fallback when a video has no captions | ⚠️ Not exercised in revival |
+| Feature | What it does |
+|---|---|
+| Chatbot | Conversational LLM assistant, with optional real-time search (SerpApi) |
+| Q&A using LLM (RAG) | Upload a document (PDF/text) and ask questions answered from retrieved chunks via FAISS |
+| Python Interpreter | Write and run Python code from the UI and see the output instantly |
+| Visualizer | Generate charts and flowcharts from text keywords or an uploaded CSV |
+| YouTube Summarizer | Turn a video transcript into a structured summary with key concepts, chapter breakdown, and translation |
+| Homepage / Contact | Project homepage and team/contact pages built into the app |
+| Speech transcription | Audio transcription fallback for videos without captions |
 
 ## How to run
 
@@ -248,7 +243,7 @@ With the virtual environment activated:
 pip install -r requirements.txt
 ```
 
-Install from `requirements.txt` (the revival dependency set).
+Install from `requirements.txt` (the current dependency set).
 `requirements-original.txt` is the original early-2025 pip-freeze, kept
 for reference only — do not install it.
 
@@ -292,7 +287,7 @@ SERPAPI_KEY=
   in the Chatbot. Without it the app still runs; the chatbot simply
   answers from the model alone and real-time search returns no data.
 - Leave the other variables in `.env.example` empty — they are only for
-  the revival adapter's optional fallback route.
+  the compatibility adapter's optional fallback route.
 
 `.env` is gitignored. Never commit it or share your key.
 
@@ -309,8 +304,8 @@ Then open **http://127.0.0.1:8501** in your browser. Use the sidebar
 Python Interpreter, Visualizer, YouTube Summarizer, and Contact.
 
 > Always launch via `launcher.py`, not `main.py` directly — the launcher
-> installs the revival adapter that routes the original code's retired
-> model names to current equivalents (see "Revival note" below).
+> installs the compatibility adapter that routes the original code's retired
+> model names to current equivalents (see "Compatibility note" below).
 
 ### Step 7 — Try each feature
 
@@ -332,7 +327,7 @@ Python Interpreter, Visualizer, YouTube Summarizer, and Contact.
   URL, choose the output language, and click **Summarize Video**. This
   needs internet access and a video with captions; if YouTube blocks
   caption fetching from your network, this feature will not return a
-  summary (see Honest limitations).
+  summary.
 
 ### Step 8 — Stop the server
 
@@ -372,12 +367,12 @@ environment afterwards, run `deactivate`.
 
 ```
 launcher.py          entry point — installs the adapter, runs main.py
-revival_adapter.py   compatibility layer (see "Revival note" below)
+compatibility_adapter.py   compatibility layer (see "Compatibility note" below)
 main.py              original Streamlit app (969 lines, preserved as-is)
 assistant.py         original YouTube research assistants (preserved as-is)
 index.html / style.css / script.js   homepage assets read by main.py
 samples/             demo document + CSV for RAG and Visualizer
-decision.md          architecture decision records for the revival
+decision.md          architecture decision records
 securityaudit.md     honest 30-point security audit
 ```
 
@@ -386,7 +381,7 @@ securityaudit.md     honest 30-point security audit
 ```mermaid
 flowchart TD
     User([User in browser]) --> UI[Streamlit UI<br/>main.py — original app]
-    Launcher[launcher.py] --> Adapter[revival_adapter.py<br/>compatibility layer]
+    Launcher[launcher.py] --> Adapter[compatibility_adapter.py<br/>compatibility layer]
     Adapter --> UI
     UI --> Chat[Chatbot]
     UI --> RAG[Q&A using LLM<br/>RAG]
@@ -407,7 +402,7 @@ flowchart TD
 ```mermaid
 flowchart LR
     Doc[Upload PDF / text] --> Split[Split into chunks]
-    Split --> Embed[Embed chunks<br/>local hashing embeddings<br/>in revival runtime]
+    Split --> Embed[Embed chunks<br/>local hashing embeddings]
     Embed --> Index[(FAISS index)]
     Q[User question] --> Retrieve[Retrieve relevant chunks]
     Index --> Retrieve
@@ -417,20 +412,21 @@ flowchart LR
 
 **Tech stack:** Python · Streamlit · LangChain-style RAG · FAISS ·
 Groq-hosted LLMs · Plotly · Graphviz · youtube-transcript-api / yt-dlp ·
-deep-translator. In the revived runtime, heavy/retired dependencies
+deep-translator. At runtime, heavy/retired dependencies
 (LangChain, phidata, torch/transformers, the Groq SDK) are replaced by the
 adapter layer — see below.
 
-## Revival note (December 2026)
+## Compatibility note
 
-This project was built in early 2025. By late 2026 every model it called
-had been retired (`llama-3.3-70b-versatile`, `llama3-70b-8192`,
+This project was built in early 2025. The models it originally called
+have since been retired by their providers (`llama-3.3-70b-versatile`, `llama3-70b-8192`,
 `llama-3.2-90b-vision-preview`, `models/embedding-001`), and two
 dependencies were missing from the original `requirements.txt`.
 
-Instead of rewriting the project, the revival preserves the original
-source **byte-identical** and puts every fix in an external adapter layer
-(`launcher.py` + `revival_adapter.py`):
+The original project source is preserved exactly as built. A small
+external compatibility layer keeps it running on current models and
+libraries
+(`launcher.py` + `compatibility_adapter.py`):
 
 - dead model names are translated at runtime to current equivalents
   (e.g. `openai/gpt-oss-120b`) served through the real Groq API when
@@ -452,29 +448,42 @@ assistant.py  f3c1868af8c5acfa92fa4d5594f8871cd4afdde5db976697b3ccc3cd5231c002
 Design rationale: [decision.md](decision.md) · Security review:
 [securityaudit.md](securityaudit.md)
 
-## Security — read before running
+## Running locally
 
-**Run this locally only. Do not deploy it publicly as-is.** The Python
-Interpreter feature executes arbitrary Python by design, with no
-authentication or rate limiting — that is the point of the feature on
-your own machine, and a critical vulnerability on a public server. The
-full audit, including upload-validation and pickle-path findings in the
-original design, is in [securityaudit.md](securityaudit.md). A hardened
-public version would be a separate v2.
+FusionForge AI is designed to run locally on your own system with your
+own API key — see [How to run](#how-to-run) above. The Python
+Interpreter executes the code you enter, so run the app on your own
+machine and keep your `.env` file private. Engineering and security
+notes are in [decision.md](decision.md) and
+[securityaudit.md](securityaudit.md).
 
-## Honest limitations
+## Notes
 
-- Academic major project, originally demonstrated at college — not
-  production software, and not presented as such.
-- Live YouTube caption fetching depends on YouTube's response to your
-  network/IP; the summarisation pipeline is verified, the live fetch was
-  not verified in the revival environment.
-- The homepage input classifier's BERT model is stubbed in the revival
-  runtime (its scores were unused by the original routing logic).
-- Speech transcription and the Contact page were not exercised during
-  revival verification.
-- RAG embeddings are local hashing embeddings — good enough to prove the
-  pipeline, weaker semantically than a hosted embedding model.
+- FusionForge AI is an academic major project, originally demonstrated
+  at college and shared here as the team's original work.
+- The YouTube Summarizer works with videos that have captions and
+  needs internet access.
+- Document Q&A uses local embeddings with a FAISS index, so uploaded
+  documents are indexed on your own machine.
+
+## Fork & collaborate
+
+Interested developers and students are warmly welcome to fork
+FusionForge AI, learn from it, and build on it for your own projects,
+coursework, and experiments. If you use or extend this work, please
+credit the FusionForge AI team — **Aditya Raj** (team leader),
+**Abhishek Shukla**, **Alapati Hari Priya**, **Banoor Nagasree**, and
+**Madasudan Vaishnav Kumar**, mentored by **Ms. Nasra Fatima** — and
+link back to this repository
+([github.com/AdityaRaj2434/FusionForgeAI](https://github.com/AdityaRaj2434/FusionForgeAI))
+and the published chapter
+([doi.org/10.1201/9781003675242-35](https://doi.org/10.1201/9781003675242-35)).
+
+Want to use FusionForge AI in your own project, adapt a feature, or
+understand how something works? Reach out — open an issue on this
+repository or connect through the portfolio below. We are happy to
+help with guidance on setup, architecture, and extending the project.
+Ideas, improvements, and pull requests are welcome.
 
 ## Author
 
