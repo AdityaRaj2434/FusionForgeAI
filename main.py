@@ -150,9 +150,9 @@ def get_response_stream(user_message, chat_history):
 
     # Build message history
     messages = [
-        {"role": "system", "content": "You are a precise, concise assistant for data science with real-time data access."},
+        {"role": "system", "content": "You are a precise, concise assistant for data science with real-time data access. Use conversation history (last 50 messages) as memory: follow-ups/clarifications refer to previous questions, combine context and never answer a follow-up in isolation."},
         *chat_history,
-        {"role": "user", "content": user_message}
+        *st.session_state.get("chat_history", [])[-50:], {"role": "user", "content": user_message}
     ]
     stream = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
