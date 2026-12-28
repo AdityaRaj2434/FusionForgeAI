@@ -66,6 +66,30 @@ class _RealTimeSearch:
     @staticmethod
     def _clean(text):
         return _html.unescape(re.sub(r"<[^>]+>", "", text or "")).strip()
+    def _fallback_search(self, query):
+        import requests
+        from urllib.parse import quote_plus
+        headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept-Language": "en-IN,en;q=0.9"}
+        q = quote_plus(query)
+        sources = [
+            ("https://www.bing.com/search?q=" + q + "&setlang=en-IN", r'class="b_algo".*?<h2[^>]*><a[^>]*href="([^"]+)"[^>]*>(.*?)</a>.*?<p[^>]*>(.*?)</p>'),
+            ("https://news.google.com/rss/search?q=" + q + "&hl=en-IN&gl=IN&ceid=IN:en", r"<item><title>(.*?)</title><link>(.*?)</link>.*?<description>(.*?)</description>"),
+            ("https://lite.duckduckgo.com/lite/?q=" + q, r"class='result-link'[^>]*href='([^']+)'[^>]*>(.*?)</a>.*?class='result-snippet'[^>]*>(.*?)</td>"),
+        ]
+        for url, pattern in sources:
+            try:
+                r = requests.get(url, headers=headers, timeout=15)
+                found = []
+                for a, b, c in re.findall(pattern, r.text, re.S)[:10]:
+                    title, link, snippet = (a, b, c) if "news.google" in url else (b, a, c)
+                    snippet = self._clean(_html.unescape(snippet))
+                    if snippet:
+                        found.append({"title": self._clean(title), "link": _html.unescape(link), "snippet": snippet})
+                if found:
+                    return found
+            except Exception:
+                continue
+        return []
     def _free_search(self, query):
         results = []
         try:
@@ -78,7 +102,7 @@ class _RealTimeSearch:
                 results.append({"title": self._clean(title), "link": _html.unescape(link), "snippet": self._clean(snippets[i]) if i < len(snippets) else ""})
         except Exception:
             pass
-        return results
+        return results or self._fallback_search(query)
 _serpapi_mod = sys.modules.get("serpapi") or types.ModuleType("serpapi")
 _serpapi_mod.GoogleSearch = _RealTimeSearch
 sys.modules["serpapi"] = _serpapi_mod
