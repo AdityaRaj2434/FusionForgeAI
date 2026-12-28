@@ -85,8 +85,7 @@ class _RealTimeSearch:
                     snippet = self._clean(_html.unescape(snippet))
                     if snippet:
                         found.append({"title": self._clean(title), "link": _html.unescape(link), "snippet": snippet})
-                all_found.extend(found);
-                    pass
+                all_found.extend(found)
             except Exception:
                 continue
         return all_found
