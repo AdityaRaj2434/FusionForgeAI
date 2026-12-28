@@ -853,8 +853,8 @@ def main():
                     st.write(message["content"])
             user_input = st.chat_input("Ask away (e.g., 'What’s the time right now?')")
             if user_input:
-                if len(st.session_state.chat_history) > 10:
-                    st.session_state.chat_history = st.session_state.chat_history[-10:]
+                if len(st.session_state.chat_history) > 50:
+                    st.session_state.chat_history = st.session_state.chat_history[-50:]
                 st.session_state.chat_history.append({"role": "user", "content": user_input})
                 with st.chat_message("user"):
                     st.write(user_input)
