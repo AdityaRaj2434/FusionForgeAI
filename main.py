@@ -133,7 +133,7 @@ def get_response_stream(user_message, chat_history):
     user_message_lower = user_message.lower().strip()
     
     # Keywords for real-time data
-    real_time_keywords = ["current", "latest", "today", "now", "real-time", "price", "weather", "news"]
+    real_time_keywords = ["current", "latest", "today", "now", "real-time", "price", "weather", "news", "what is", "who is", "talking about"]
     time_keywords = ["time right now", "current time", "what time is it", "time"]
 
     # Check for time-specific queries
