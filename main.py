@@ -113,7 +113,7 @@ def get_real_time_data(query):
         search = GoogleSearch(params)
         results = search.get_dict()
         if "organic_results" in results and len(results["organic_results"]) > 0:
-            return chr(10).join(f"- {r.get('title','')}: {r.get('snippet','')} ({r.get('link','')})" for r in results["organic_results"][:20] if r.get("snippet")) or None
+            return chr(10).join(f"- {r.get('title','')}: {r.get('snippet','')} ({r.get('link','')})" for r in results["organic_results"][:12] if r.get("snippet")) or None
         elif "knowledge_graph" in results:
             return results["knowledge_graph"].get("description", "No description found.")
         else:
@@ -133,7 +133,7 @@ def get_response_stream(user_message, chat_history):
     user_message_lower = user_message.lower().strip()
     
     # Keywords for real-time data
-    real_time_keywords = ["current", "latest", "today", "yesterday", "tomorrow", "tonight", "now", "real-time", "price", "weather", "news", "what is", "who is", "talking about", "who won", "winner", "won", "match", "t20", "cricket", "score", "result", "man of the match", "player of the match", "live score", "election", "stock"]
+    real_time_keywords = ["current", "latest", "today", "yesterday", "tomorrow", "tonight", "now", "real-time", "price", "weather", "news", "talking about", "who won", "winner", "won", "match", "t20", "cricket", "score", "result", "man of the match", "player of the match", "live score", "election", "stock"]
     time_keywords = ["time right now", "current time", "what time is it"]
 
     # Check for time-specific queries
