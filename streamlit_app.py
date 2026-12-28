@@ -70,7 +70,7 @@ class _RealTimeSearch:
         import requests
         from urllib.parse import quote_plus
         headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept-Language": "en-IN,en;q=0.9"}
-        q = quote_plus(query)
+        q = quote_plus(query); all_found = []
         sources = [
             ("https://www.bing.com/search?q=" + q + "&setlang=en-IN", r'class="b_algo".*?<h2[^>]*><a[^>]*href="([^"]+)"[^>]*>(.*?)</a>.*?<p[^>]*>(.*?)</p>'),
             ("https://news.google.com/rss/search?q=" + q + "&hl=en-IN&gl=IN&ceid=IN:en", r"<item><title>(.*?)</title><link>(.*?)</link>.*?<description>(.*?)</description>"),
@@ -85,11 +85,11 @@ class _RealTimeSearch:
                     snippet = self._clean(_html.unescape(snippet))
                     if snippet:
                         found.append({"title": self._clean(title), "link": _html.unescape(link), "snippet": snippet})
-                if found:
-                    return found
+                all_found.extend(found);
+                    pass
             except Exception:
                 continue
-        return []
+        return all_found
     def _free_search(self, query):
         results = []
         try:
@@ -102,7 +102,7 @@ class _RealTimeSearch:
                 results.append({"title": self._clean(title), "link": _html.unescape(link), "snippet": self._clean(snippets[i]) if i < len(snippets) else ""})
         except Exception:
             pass
-        return results or self._fallback_search(query)
+        return (results or []) + self._fallback_search(query)
 _serpapi_mod = sys.modules.get("serpapi") or types.ModuleType("serpapi")
 _serpapi_mod.GoogleSearch = _RealTimeSearch
 sys.modules["serpapi"] = _serpapi_mod
