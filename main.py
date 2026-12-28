@@ -29,7 +29,7 @@ import requests
 import retrying
 import sys
 from serpapi import GoogleSearch
-from datetime import datetime
+from datetime import datetime, timedelta
 import pytz
 
 import os
@@ -113,7 +113,7 @@ def get_real_time_data(query):
         search = GoogleSearch(params)
         results = search.get_dict()
         if "organic_results" in results and len(results["organic_results"]) > 0:
-            return results["organic_results"][0]["snippet"]
+            return chr(10).join(f"- {r.get('title','')}: {r.get('snippet','')} ({r.get('link','')})" for r in results["organic_results"][:8] if r.get("snippet")) or None
         elif "knowledge_graph" in results:
             return results["knowledge_graph"].get("description", "No description found.")
         else:
@@ -133,8 +133,8 @@ def get_response_stream(user_message, chat_history):
     user_message_lower = user_message.lower().strip()
     
     # Keywords for real-time data
-    real_time_keywords = ["current", "latest", "today", "now", "real-time", "price", "weather", "news", "what is", "who is", "talking about"]
-    time_keywords = ["time right now", "current time", "what time is it", "time"]
+    real_time_keywords = ["current", "latest", "today", "yesterday", "tomorrow", "tonight", "now", "real-time", "price", "weather", "news", "what is", "who is", "talking about", "who won", "winner", "won", "match", "t20", "cricket", "score", "result", "man of the match", "player of the match", "live score", "election", "stock"]
+    time_keywords = ["time right now", "current time", "what time is it"]
 
     # Check for time-specific queries
     if any(keyword in user_message_lower for keyword in time_keywords):
@@ -142,22 +142,21 @@ def get_response_stream(user_message, chat_history):
         user_message = f"The current time in India is {current_time}. {user_message}"
     # Check for other real-time data needs
     elif any(keyword in user_message_lower for keyword in real_time_keywords):
-        real_time_data = get_real_time_data(user_message)
-        if real_time_data:
-            user_message = f"Based on the latest information: {real_time_data}. {user_message}"
+        _now_ist = datetime.now(pytz.timezone('Asia/Kolkata')); _search_query = user_message_lower.replace('yesterday', (_now_ist - timedelta(days=1)).strftime('%d %B %Y')).replace('tomorrow', (_now_ist + timedelta(days=1)).strftime('%d %B %Y')).replace('tonight', _now_ist.strftime('%d %B %Y')).replace('today', _now_ist.strftime('%d %B %Y')) + (' result score player of the match man of the match' if any(k in user_message_lower for k in ['match', 't20', 'cricket', 'won', 'winner', 'score']) else ''); real_time_data = get_real_time_data(_search_query)
+        if real_time_data and len(str(real_time_data).strip()) > 40:
+            user_message = f"SEARCH RESULTS (the ONLY source for real-time facts; search query was: {_search_query}): {chr(10)}{real_time_data}{chr(10)}{chr(10)}Question: {user_message}{chr(10)}Answer using ONLY facts explicitly present in the search results above. Never invent or guess scores, names, venues, dates, winners or weather. If a requested detail is not in the results, say you could not verify that detail."
         else:
-            user_message = f"Sorry, I couldn't fetch the latest data right now. Please try again later. {user_message}"
+            _msg = "I could not verify that from live search results right now, so I will not guess. Please try again in a moment."; st.markdown(_msg); return _msg
 
     # Build message history
     messages = [
-        {"role": "system", "content": "You are a precise, concise assistant for data science with real-time data access. Use conversation history (last 50 messages) as memory: follow-ups/clarifications refer to previous questions, combine context and never answer a follow-up in isolation."},
+        {"role": "system", "content": f"You are a precise, concise assistant. Current date and time in India: {datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%A, %d %B %Y, %I:%M %p IST')}. Yesterday, today and tomorrow are relative to this date. For real-time or recent events you MUST use ONLY the SEARCH RESULTS provided in the user message and cite only facts present there; never invent scores, names, venues, dates, winners or weather. If search results are missing or a detail is not in them, say you could not verify it instead of guessing. Use conversation history (last 50 messages) as memory: follow-ups/clarifications refer to previous questions, combine context and never answer a follow-up in isolation."},
         *chat_history,
         *st.session_state.get("chat_history", [])[-50:], {"role": "user", "content": user_message}
     ]
     stream = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
-        messages=messages,
-        temperature=0.5,
+        messages=messages, temperature=0.1,
         max_tokens=10000,
         stream=True
     )
