@@ -1,18 +1,20 @@
 """FusionForge AI - safe public Streamlit entry point.
-
-Original launcher.py flow: compatibility_adapter.install(), then the
-ORIGINAL main.py runs as-is (Homepage 3D globe, Q&A using LLM/document
-RAG, Chatbot with real-time SerpApi search, Python Interpreter,
-Visualizer CSV charts + diagrams, YouTube Summarizer, Contact).
-Only public changes: secrets from Streamlit secrets into env names the
-original code expects (GROQ_API_KEY, SERPAPI_KEY); Python Interpreter
-stays in menu but code execution is blocked publicly for security.
+Original launcher.py flow: compatibility_adapter.install(), then ORIGINAL
+main.py as-is (Homepage 3D globe, Q&A/document RAG, Chatbot real-time
+search, Python Interpreter, Visualizer CSV+diagrams, YouTube, Contact).
+Public changes only: secrets from Streamlit secrets; interpreter code
+execution blocked; real-time search uses SerpApi when SERPAPI_KEY is set,
+else a free web-search fallback behind the same GoogleSearch interface
+original main.py already calls, so live answers work either way.
 """
+import html as _html
 import io
 import os
+import re
 import runpy
 import subprocess
 import sys
+import types
 from pathlib import Path
 import streamlit as st
 
@@ -20,15 +22,14 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
-
 for _name in ("GROQ_API_KEY", "SERPAPI_KEY", "SERPAPI_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "TAVILY_API_KEY"):
     if not os.environ.get(_name):
         try:
-            _value = st.secrets.get(_name)
+            _v = st.secrets.get(_name)
         except Exception:
-            _value = None
-        if _value:
-            os.environ[_name] = str(_value)
+            _v = None
+        if _v:
+            os.environ[_name] = str(_v)
 if not os.environ.get("SERPAPI_KEY") and os.environ.get("SERPAPI_API_KEY"):
     os.environ["SERPAPI_KEY"] = os.environ["SERPAPI_API_KEY"]
 if not os.environ.get("SERPAPI_API_KEY") and os.environ.get("SERPAPI_KEY"):
@@ -37,18 +38,54 @@ if not os.environ.get("SERPAPI_API_KEY") and os.environ.get("SERPAPI_KEY"):
 import compatibility_adapter
 compatibility_adapter.install()
 
+class _RealTimeSearch:
+    """Same interface main.py uses: GoogleSearch(params).get_dict()."""
+    def __init__(self, params=None):
+        self.params = params or {}
+    def get_dict(self):
+        query = self.params.get("q") or self.params.get("query") or ""
+        key = os.environ.get("SERPAPI_KEY") or self.params.get("api_key")
+        if key:
+            try:
+                import requests
+                r = requests.get("https://serpapi.com/search.json", params={"q": query, "api_key": key, "engine": "google"}, timeout=20)
+                data = r.json()
+                if data.get("organic_results"):
+                    return data
+            except Exception:
+                pass
+        return {"organic_results": self._free_search(query)}
+    @staticmethod
+    def _clean(text):
+        return _html.unescape(re.sub(r"<[^>]+>", "", text or "")).strip()
+    def _free_search(self, query):
+        results = []
+        try:
+            import requests
+            headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+            r = requests.post("https://html.duckduckgo.com/html/", data={"q": query}, headers=headers, timeout=20)
+            titles = re.findall(r'class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', r.text, re.S)
+            snippets = re.findall(r'class="result__snippet"[^>]*>(.*?)</a>', r.text, re.S)
+            for i, (link, title) in enumerate(titles[:8]):
+                results.append({"title": self._clean(title), "link": _html.unescape(link), "snippet": self._clean(snippets[i]) if i < len(snippets) else ""})
+        except Exception:
+            pass
+        return results
+
+_serpapi_mod = sys.modules.get("serpapi") or types.ModuleType("serpapi")
+_serpapi_mod.GoogleSearch = _RealTimeSearch
+sys.modules["serpapi"] = _serpapi_mod
+
 _DISABLED_MSG = ("Python Interpreter is disabled in the public version for security reasons: "
                  "arbitrary code cannot be executed on a public server. All other FusionForge tools remain available.")
 _ALLOWED = ("ffmpeg", "ffprobe", "yt-dlp", "dot")
 _real_popen = subprocess.Popen
 _real_run = subprocess.run
-
 def _is_allowed(args):
     if isinstance(args, (list, tuple)) and args:
         exe = os.path.basename(str(args[0])).lower()
         return any(exe == h or exe.startswith(h + ".") for h in _ALLOWED)
     return False
-
 class _BlockedProcess:
     returncode = 1
     pid = -1
@@ -64,16 +101,13 @@ class _BlockedProcess:
         pass
     def terminate(self):
         pass
-
 def _guarded_popen(args, *a, **kw):
     return _real_popen(args, *a, **kw) if _is_allowed(args) else _BlockedProcess(kw)
-
 def _guarded_run(args, *a, **kw):
     if _is_allowed(args):
         return _real_run(args, *a, **kw)
     text = bool(kw.get("text") or kw.get("universal_newlines") or kw.get("encoding"))
     return subprocess.CompletedProcess(args, 1, stdout="" if text else b"", stderr=_DISABLED_MSG if text else _DISABLED_MSG.encode())
-
 subprocess.Popen = _guarded_popen
 subprocess.run = _guarded_run
 subprocess.call = lambda args, *a, **kw: _guarded_run(args, *a, **kw).returncode
@@ -88,6 +122,6 @@ runpy.run_path(str(ROOT / "main.py"), run_name="__main__")
 
 st.sidebar.warning("Python Interpreter: present in the menu but disabled in this public version for security reasons - code execution cannot be made public.")
 if not os.environ.get("SERPAPI_KEY"):
-    st.sidebar.warning("Real-time search: SERPAPI_KEY is not set in Streamlit secrets, so the Chatbot cannot fetch live internet results yet. Add SERPAPI_KEY in Streamlit Cloud > Settings > Secrets to enable real-time answers (weather today, current events, etc.).")
+    st.sidebar.info("Real-time search is active via a free web-search fallback. Add SERPAPI_KEY in Streamlit Cloud > Settings > Secrets to use the original SerpApi search instead.")
 if not os.environ.get("GROQ_API_KEY"):
-    st.sidebar.warning("GROQ_API_KEY is not set in Streamlit secrets; AI answers may fail until it is added in Streamlit Cloud > Settings > Secrets.")
+    st.sidebar.warning("GROQ_API_KEY is not set in Streamlit secrets; AI answers may fail until it is added.")
