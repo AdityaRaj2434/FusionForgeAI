@@ -113,7 +113,7 @@ def get_real_time_data(query):
         search = GoogleSearch(params)
         results = search.get_dict()
         if "organic_results" in results and len(results["organic_results"]) > 0:
-            return chr(10).join(f"- {r.get('title','')}: {r.get('snippet','')} ({r.get('link','')})" for r in results["organic_results"][:8] if r.get("snippet")) or None
+            return chr(10).join(f"- {r.get('title','')}: {r.get('snippet','')} ({r.get('link','')})" for r in results["organic_results"][:20] if r.get("snippet")) or None
         elif "knowledge_graph" in results:
             return results["knowledge_graph"].get("description", "No description found.")
         else:
@@ -142,7 +142,7 @@ def get_response_stream(user_message, chat_history):
         user_message = f"The current time in India is {current_time}. {user_message}"
     # Check for other real-time data needs
     elif any(keyword in user_message_lower for keyword in real_time_keywords):
-        _now_ist = datetime.now(pytz.timezone('Asia/Kolkata')); _search_query = user_message_lower.replace('yesterday', (_now_ist - timedelta(days=1)).strftime('%d %B %Y')).replace('tomorrow', (_now_ist + timedelta(days=1)).strftime('%d %B %Y')).replace('tonight', _now_ist.strftime('%d %B %Y')).replace('today', _now_ist.strftime('%d %B %Y')) + (' result score player of the match man of the match' if any(k in user_message_lower for k in ['match', 't20', 'cricket', 'won', 'winner', 'score']) else ''); real_time_data = get_real_time_data(_search_query)
+        _now_ist = datetime.now(pytz.timezone('Asia/Kolkata')); _date_str = (_now_ist - timedelta(days=1) if 'yesterday' in user_message_lower else _now_ist + timedelta(days=1) if 'tomorrow' in user_message_lower else _now_ist).strftime('%d %B %Y'); _teams = ' '.join(t for t in ['india', 'sri lanka', 'australia', 'england', 'pakistan', 'new zealand', 'south africa', 'west indies', 'bangladesh', 'afghanistan'] if t in user_message_lower); _search_query = (f'cricket T20I {_teams} {_date_str} result scorecard player of the match' if any(k in user_message_lower for k in ['match', 't20', 'cricket', 'won', 'winner', 'score']) else user_message_lower.replace('yesterday', _date_str).replace('tomorrow', _date_str).replace('tonight', _date_str).replace('today', _date_str)); real_time_data = get_real_time_data(_search_query)
         if real_time_data and len(str(real_time_data).strip()) > 40:
             user_message = f"SEARCH RESULTS (the ONLY source for real-time facts; search query was: {_search_query}): {chr(10)}{real_time_data}{chr(10)}{chr(10)}Question: {user_message}{chr(10)}Answer using ONLY facts explicitly present in the search results above. Never invent or guess scores, names, venues, dates, winners or weather. If a requested detail is not in the results, say you could not verify that detail."
         else:
