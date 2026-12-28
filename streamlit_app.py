@@ -112,3 +112,5 @@ with tab_csv:
 
 st.divider()
 st.caption("Built by Aditya Raj - FusionForge AI safe public deployment - Python Interpreter disabled online.")
+
+st.caption("Publication DOI: 10.1201/9781003675242-35")
