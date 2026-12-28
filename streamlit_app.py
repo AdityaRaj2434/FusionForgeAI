@@ -56,7 +56,7 @@ class _RealTimeSearch:
         if key:
             try:
                 import requests
-                r = requests.get("https://serpapi.com/search.json", params={"q": query, "api_key": key, "engine": "google"}, timeout=20)
+                r = requests.get("https://serpapi.com/search.json", params={"q": query, "api_key": key, "engine": "google", "num": 10, "hl": "en", "gl": "in"}, timeout=20)
                 data = r.json()
                 if data.get("organic_results"):
                     return data
@@ -74,7 +74,7 @@ class _RealTimeSearch:
             r = requests.post("https://html.duckduckgo.com/html/", data={"q": query}, headers=headers, timeout=20)
             titles = re.findall(r'class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', r.text, re.S)
             snippets = re.findall(r'class="result__snippet"[^>]*>(.*?)</a>', r.text, re.S)
-            for i, (link, title) in enumerate(titles[:8]):
+            for i, (link, title) in enumerate(titles[:10]):
                 results.append({"title": self._clean(title), "link": _html.unescape(link), "snippet": self._clean(snippets[i]) if i < len(snippets) else ""})
         except Exception:
             pass
